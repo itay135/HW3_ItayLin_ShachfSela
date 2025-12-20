@@ -1,8 +1,4 @@
-
-import java.net.*;
-import java.io.*;
-
-public class KnockKnockProtocol {
+public class KnockKnockProtocol  implements Protocolable {
 	private static final int WAITING = 0;
 	private static final int SENTKNOCKKNOCK = 1;
 	private static final int SENTCLUE = 2;
@@ -17,6 +13,7 @@ public class KnockKnockProtocol {
 	private String[] answers = { "Turnip the heat, it's cold in here!", "I didn't know you could yodel!", "Bless you!",
 			"Is there an owl in here?", "Is there an echo in here?" };
 
+	@Override
 	public String processInput(String theInput) {
 		String theOutput = null;
 
@@ -56,4 +53,7 @@ public class KnockKnockProtocol {
 		}
 		return theOutput;
 	}
+
+
+
 }

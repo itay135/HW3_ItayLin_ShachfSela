@@ -8,9 +8,26 @@ public class KnockKnockClient {
 		Socket kkSocket = null;
 		PrintWriter out = null;
 		BufferedReader in = null;
+		BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in));
+		int port = 4444;
+		while (true)
+		{
+			try
+			{
+				System.out.print("Enter port number(4444 for jokes or 4445 for registration)");
+				port = Integer.parseInt(stdIn.readLine());
+				if (port!=4444 && port!=4445) throw new NumberFormatException();
+				break;
+			}
+			catch (NumberFormatException e)
+			{
+				System.err.println("Port number must be 4444 or 4445.Please try again");
+			}
+		}
+		try
+		{
 
-		try {
-			kkSocket = new Socket("127.0.0.1", 4444);
+			kkSocket = new Socket("127.0.0.1", port);
 			out = new PrintWriter(kkSocket.getOutputStream(), true);
 			in = new BufferedReader(new InputStreamReader(kkSocket.getInputStream()));
 		} catch (UnknownHostException e) {
@@ -19,16 +36,22 @@ public class KnockKnockClient {
 		} catch (IOException e) {
 			System.err.println("Couldn't get I/O for the connection to: your host.");
 			System.exit(1);
+		} catch (NumberFormatException e) {
+
+			System.exit(1);
 		}
 
-		BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in));
+
 		String fromServer;
 		String fromUser;
 
 		while ((fromServer = in.readLine()) != null) {
 			System.out.println("Server: " + fromServer);
-			if (fromServer.equals("Bye."))
+			if (fromServer.equals("Bye.") || fromServer.equals("Registration complete") ||
+					fromServer.equals("User's info is up to date. Bye!"))
+			{
 				break;
+			}
 
 			fromUser = stdIn.readLine();
 			if (fromUser != null) {
