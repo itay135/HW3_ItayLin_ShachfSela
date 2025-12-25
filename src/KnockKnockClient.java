@@ -14,7 +14,7 @@ public class KnockKnockClient {
 		{
 			try
 			{
-				System.out.print("Enter port number(4444 for jokes or 4445 for registration)");
+				System.out.println("Enter port number(4444 for jokes or 4445 for registration)");
 				port = Integer.parseInt(stdIn.readLine());
 				if (port!=4444 && port!=4445) throw new NumberFormatException();
 				break;

@@ -1,11 +1,14 @@
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.*;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 public class RuppinRegistrationProtocol implements Protocolable
 {
     // registration states
-    private static final int wating = 0;
+    private static final int waiting = 0;
     private static final int ASK_name = 1;
     private static final int ASK_pass = 2;
     private static final int ASK_type = 3;
@@ -39,7 +42,7 @@ public class RuppinRegistrationProtocol implements Protocolable
     public String processInput(String msg)
     {
         String output = null;
-        if(status == wating)
+        if(status == waiting)
         {
             output = "Do you want to register(yes/no)";
             status = -1;
@@ -120,11 +123,12 @@ public class RuppinRegistrationProtocol implements Protocolable
                         if (IsTaken(newClient.getUserName())) //checking if username still available
                         {
                             output = "Your username has been taken. Please try again";
-                            status = wating;
+                            status = waiting;
                         }
                         else
                         {
                             clients.add(newClient);
+                            saveBackupSnapshot();
                             output = "Registration complete";
                             status = finished;
                         }
@@ -265,6 +269,31 @@ public class RuppinRegistrationProtocol implements Protocolable
 
         return output;
     }
+    private void saveBackupSnapshot() {
+        if (!clients.isEmpty() && clients.size() % 3 == 0) {
+
+            String timeStamp = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new Date());
+            String fileName = "backup_" + timeStamp + ".csv";
+
+            try (PrintWriter writer = new PrintWriter(new FileWriter(fileName))) {
+                writer.println("Username,Password,Status,Years");
+
+                for (Client c : clients) {
+                    String line = c.getUserName() + "," +
+                            c.getPassword() + "," +
+                            c.getAcademicStatus() + "," +
+                            c.getYears();
+                    writer.println(line);
+                }
+                System.out.println("System Backup: Successfully created " + fileName);
+
+            } catch (IOException e) {
+                System.err.println("System Backup Failed: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+    }
+
     private Client findClient(String username)
     {
         synchronized (clients)
